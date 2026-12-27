@@ -309,7 +309,7 @@
       <!-- 시계 (클릭 시 타이머·스톱워치·알람 팝업) -->
       <div class="clock-card" onclick="openClockModal()" title="눌러서 타이머·스톱워치·알람 열기">
         <span class="tap-hint" id="clockHint">타이머 · 알람</span>
-        <div class="date-text" id="dateText">2026년 12월 26일 (토)</div>
+        <div class="date-text" id="dateText">2026년 12월 27일 (일)</div>
         <div class="time-box">
           <div class="time-main" id="timeMain">00:00</div>
           <div class="time-sec" id="timeSec">00</div>
@@ -518,7 +518,7 @@
     var allItems = [];
     var selectedDateStr = '';
 
-    // 알림음 (Web Audio API - 별도 mp3 없이 삐삐삐 소리)
+    // 알림음 (Web Audio API)
     function playBeep() {
       try {
         var ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -536,9 +536,13 @@
       } catch (e) {}
     }
 
+    function pad2(n) {
+      return n < 10 ? '0' + n : String(n);
+    }
+
     function getTodayStr() {
       var now = new Date();
-      return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+      return now.getFullYear() + '-' + pad2(now.getMonth() + 1) + '-' + pad2(now.getDate());
     }
 
     // 1. 시계 업데이트 + 알람 체크
@@ -548,9 +552,9 @@
     function updateClock() {
       var now = new Date();
       var days = ['일', '월', '화', '수', '목', '금', '토'];
-      var hh = String(now.getHours()).padStart(2, '0');
-      var mm = String(now.getMinutes()).padStart(2, '0');
-      var ss = String(now.getSeconds()).padStart(2, '0');
+      var hh = pad2(now.getHours());
+      var mm = pad2(now.getMinutes());
+      var ss = pad2(now.getSeconds());
 
       document.getElementById('dateText').innerText =
         now.getFullYear() + '년 ' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일 (' + days[now.getDay()] + ')';
@@ -581,8 +585,8 @@
     var timerSec = 0;
     var timerInterval = null;
     function updateTimerDisplay() {
-      var m = String(Math.floor(timerSec / 60)).padStart(2, '0');
-      var s = String(timerSec % 60).padStart(2, '0');
+      var m = pad2(Math.floor(timerSec / 60));
+      var s = pad2(timerSec % 60);
       document.getElementById('timerDisplay').innerText = m + ':' + s;
     }
     function setTimerMinutes(min) {
@@ -629,8 +633,8 @@
     var swTenths = 0;
     var swInterval = null;
     function updateSwDisplay() {
-      var mins = String(Math.floor(swTenths / 600)).padStart(2, '0');
-      var secs = String(Math.floor((swTenths % 600) / 10)).padStart(2, '0');
+      var mins = pad2(Math.floor(swTenths / 600));
+      var secs = pad2(Math.floor((swTenths % 600) / 10));
       var t = swTenths % 10;
       document.getElementById('swDisplay').innerText = mins + ':' + secs + '.' + t;
     }
@@ -690,7 +694,6 @@
           document.getElementById('weatherDesc').innerText = info.desc;
           document.getElementById('weatherCard').style.background = info.bg;
 
-          // 상세 팝업 값 업데이트
           document.getElementById('wFeels').innerText = Math.round(cur.apparent_temperature) + '°C';
           document.getElementById('wHumidity').innerText = cur.relative_humidity_2m + '%';
           document.getElementById('wWind').innerText = Math.round(cur.wind_speed_10m) + ' km/h';
@@ -698,7 +701,6 @@
             ? data.daily.precipitation_probability_max[0] + '%' : '-';
           document.getElementById('wRainProb').innerText = rainProb;
 
-          // 주간 예보 렌더링
           var weeklyEl = document.getElementById('weeklyList');
           weeklyEl.innerHTML = '';
           var dayNames = ['일', '월', '화', '수', '목', '금', '토'];
@@ -758,7 +760,7 @@
       }
       for (var d = 1; d <= lastDate; d++) {
         (function(dayNum) {
-          var dateStr = year + '-' + String(month + 1).padStart(2, '0') + '-' + String(dayNum).padStart(2, '0');
+          var dateStr = year + '-' + pad2(month + 1) + '-' + pad2(dayNum);
           var dayDiv = document.createElement('div');
           var dow = new Date(year, month, dayNum).getDay();
           var cls = 'cal-day';
@@ -794,7 +796,7 @@
     function openDateModal(dateStr) {
       selectedDateStr = dateStr;
       var parts = dateStr.split('-');
-      document.getElementById('modalTitle').innerText = '📅 ' + parseInt(parts[1]) + '월 ' + parseInt(parts[2]) + '일 일정';
+      document.getElementById('modalTitle').innerText = '📅 ' + parseInt(parts[1], 10) + '월 ' + parseInt(parts[2], 10) + '일 일정';
       document.getElementById('eventInput').value = '';
       renderModalEvents();
       document.getElementById('dateModal').classList.add('open');
@@ -827,12 +829,14 @@
 
     // 5. 포토존
     function loadSavedPhoto() {
-      var saved = localStorage.getItem('family_board_photo');
-      if (saved) {
-        var img = document.getElementById('familyPhoto');
-        img.src = saved; img.style.display = 'block';
-        document.getElementById('photoPlaceholder').style.display = 'none';
-      }
+      try {
+        var saved = localStorage.getItem('family_board_photo');
+        if (saved) {
+          var img = document.getElementById('familyPhoto');
+          img.src = saved; img.style.display = 'block';
+          document.getElementById('photoPlaceholder').style.display = 'none';
+        }
+      } catch (e) {}
     }
     function handlePhotoSelect(event) {
       var file = event.target.files[0];
@@ -904,14 +908,6 @@
         "별이 반짝이는 이유는 별 자체가 깜빡이는 게 아니라 지구 대기가 흔들리기 때문이에요."
       ];
 
-      function getLocalDateStr() {
-        var now = new Date();
-        var y = now.getFullYear();
-        var m = now.getMonth() + 1;
-        var d = now.getDate();
-        return y + '-' + (m < 10 ? '0' + m : m) + '-' + (d < 10 ? '0' + d : d);
-      }
-
       function getDaySeed() {
         var now = new Date();
         var start = new Date(now.getFullYear(), 0, 0);
@@ -927,7 +923,7 @@
       }
 
       function getNextIndex(key, listLength) {
-        var todayStr = getLocalDateStr();
+        var todayStr = getTodayStr();
         var savedDate = safeGetItem(key + '_date');
         var savedIdx = safeGetItem(key + '_idx');
         var idx = savedIdx !== null ? parseInt(savedIdx, 10) : (getDaySeed() % listLength);
@@ -992,7 +988,7 @@
       renderScienceCard();
     })();
 
-    // 8. 구글 시트 원격 연동
+    // 8. 구글 시트 원격 연동 (자정 지나면 어제 이전 일반 메모 자동 리셋)
     var syncStatus = document.getElementById('syncStatus');
 
     function callApi(params) {
@@ -1008,7 +1004,9 @@
         .then(function(res) { return res.json(); })
         .then(function(list) {
           var todayStr = getTodayStr();
-          allItems = (list || []).filter(function(item) { return !item.date || item.date >= todayStr; });
+          allItems = (list || []).filter(function(item) {
+            return item.date && item.date >= todayStr;
+          });
           renderMemos();
           renderCalendar(currentCalYear, currentCalMonth);
           if (document.getElementById('dateModal').classList.contains('open')) renderModalEvents();
@@ -1030,26 +1028,19 @@
       listEl.innerHTML = '';
       var todayStr = getTodayStr();
       var todayEvents = allItems.filter(function(item) { return item.date === todayStr; });
-      var generalMemos = allItems.filter(function(item) { return !item.date; });
-      var displayList = todayEvents.concat(generalMemos);
 
-      if (displayList.length === 0) {
-        listEl.innerHTML = '<div class="empty-msg">아직 등록된 알림이 없어요! ✨<br>달력 날짜를 누르거나 위 칸에 메모를 남겨보세요.</div>';
+      if (todayEvents.length === 0) {
+        listEl.innerHTML = '<div class="empty-msg">오늘 등록된 알림이 없어요! ✨<br>위 칸에 메모를 남기거나 달력 날짜를 눌러보세요.</div>';
         return;
       }
 
-      displayList.forEach(function(item, idx) {
+      todayEvents.forEach(function(item, idx) {
         var li = document.createElement('li');
-        var isTodayEvent = (item.date === todayStr);
-        li.className = 'memo-item ' + (isTodayEvent ? 'today-event' : 'color-' + (idx % 5)) + (item.done ? ' done' : '');
+        li.className = 'memo-item color-' + (idx % 5) + (item.done ? ' done' : '');
 
         var span = document.createElement('span');
         span.className = 'memo-text';
-        if (isTodayEvent) {
-          span.innerHTML = '<span class="event-badge">오늘 일정</span>' + (item.done ? '✅ ' : '') + escapeHtml(item.text);
-        } else {
-          span.innerText = (item.done ? '✅ ' : '💖 ') + item.text;
-        }
+        span.innerText = (item.done ? '✅ ' : '💖 ') + item.text;
         span.onclick = function() { callApi({ action: 'toggle', id: item.id }); };
 
         var btn = document.createElement('button');
@@ -1061,16 +1052,13 @@
       });
     }
 
-    function escapeHtml(str) {
-      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    }
     function addMemo() {
       var input = document.getElementById('memoInput');
       var text = input.value.trim();
       if (!text) return;
       document.getElementById('addBtn').disabled = true;
       input.value = '';
-      callApi({ action: 'add', text: text, date: '' });
+      callApi({ action: 'add', text: text, date: getTodayStr() });
     }
     document.getElementById('memoInput').addEventListener('keypress', function(e) { if (e.key === 'Enter') addMemo(); });
 
