@@ -1,28 +1,108 @@
-<!-- 요일별 카드 + 한 줄 과학 상식 위젯 -->
-<div style="display:flex; flex-direction:column; gap:14px; font-family:sans-serif; max-width:480px; margin:0 auto;">
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>오늘의 카드 & 과학 상식</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 16px;
+      background: #f5f7fa;
+      font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
+    }
+    .widget-wrap {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    .daily-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .card-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+    .card-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: #222222;
+      margin-bottom: 8px;
+      word-break: keep-all;
+    }
+    .card-desc {
+      font-size: 14px;
+      color: #555555;
+      line-height: 1.5;
+      word-break: keep-all;
+    }
+    .science-card {
+      background: #f4f9ff;
+      border: 1px solid #d6e9ff;
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+    .science-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .science-label {
+      font-size: 12px;
+      font-weight: bold;
+      color: #0d6efd;
+    }
+    .science-btn {
+      background: #ffffff;
+      border: 1px solid #cce0ff;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 11px;
+      color: #0d6efd;
+      cursor: pointer;
+    }
+    .science-text {
+      font-size: 14px;
+      color: #1f2d3d;
+      line-height: 1.5;
+      font-weight: 500;
+      word-break: keep-all;
+    }
+  </style>
+</head>
+<body>
 
-  <!-- 1. 요일별 카드 (월수금 사자성어 / 화목토 속담 / 일 휴식) -->
-  <div id="daily-card" style="background:#fff; border-radius:16px; padding:20px; box-shadow:0 4px 12px rgba(0,0,0,0.06); text-align:center;">
-    <div id="card-badge" style="display:inline-block; padding:4px 12px; border-radius:20px; font-size:12px; font-weight:bold; margin-bottom:10px;"></div>
-    <div id="card-title" style="font-size:24px; font-weight:800; color:#222; margin-bottom:8px;"></div>
-    <div id="card-desc" style="font-size:14px; color:#555; line-height:1.5;"></div>
+<div class="widget-wrap">
+  <!-- 1. 요일별 카드 (월수금 사자성어 / 화목토 속담 / 일 숙제 휴식) -->
+  <div id="daily-card" class="daily-card">
+    <div id="card-badge" class="card-badge">불러오는 중...</div>
+    <div id="card-title" class="card-title"></div>
+    <div id="card-desc" class="card-desc"></div>
   </div>
 
   <!-- 2. 오늘의 한 줄 과학 상식 카드 (매일 자동 변경) -->
-  <div id="science-card" style="background:#f4f9ff; border:1px solid #d6e9ff; border-radius:16px; padding:16px 18px; box-shadow:0 2px 8px rgba(0,0,0,0.04);">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-      <span style="font-size:12px; font-weight:bold; color:#0d6efd;">🔬 오늘의 한 줄 과학 상식</span>
-      <button onclick="refreshCards()" style="background:#fff; border:1px solid #cce0ff; border-radius:8px; padding:3px 8px; font-size:11px; color:#0d6efd; cursor:pointer;">다른 상식 보기</button>
+  <div id="science-card" class="science-card">
+    <div class="science-header">
+      <span class="science-label">🔬 오늘의 한 줄 과학 상식</span>
+      <button type="button" class="science-btn" onclick="window.nextScienceCard()">다른 상식 보기</button>
     </div>
-    <div id="science-text" style="font-size:14px; color:#1f2d3d; line-height:1.5; font-weight:500;"></div>
+    <div id="science-text" class="science-text">불러오는 중...</div>
   </div>
-
 </div>
 
 <script>
 (function() {
-  // 1) 사자성어 데이터 (필요한 만큼 자유롭게 추가 가능)
-  const idioms = [
+  var idioms = [
     { title: "일석이조 (一石二鳥)", desc: "돌 하나를 던져 새 두 마리를 잡는다는 뜻으로, 한 가지 일로 두 가지 이익을 얻음." },
     { title: "유비무환 (有備無患)", desc: "미리 준비가 되어 있으면 나중에 근심할 일이 없음." },
     { title: "역지사지 (易地思之)", desc: "처지를 서로 바꾸어 생각하며 상대를 이해하는 마음." },
@@ -40,8 +120,7 @@
     { title: "백발백중 (百發百中)", desc: "백 번 쏘아 백 번 모두 맞힌다는 뜻으로, 계획이나 예상 등이 정확함." }
   ];
 
-  // 2) 속담 데이터
-  const proverbs = [
+  var proverbs = [
     { title: "티끌 모아 태산", desc: "아주 작은 것이라도 꾸준히 모으면 큰 것이 됨." },
     { title: "가는 말이 고와야 오는 말이 곱다", desc: "내가 남에게 좋게 대해야 남도 나에게 좋게 대함." },
     { title: "소 잃고 외양간 고친다", desc: "일이 이미 잘못된 뒤에 후회하고 수습해도 소용이 없음." },
@@ -59,8 +138,7 @@
     { title: "지렁이도 밟으면 꿈틀한다", desc: "아무리 약하고 순한 사람이라도 너무 괴롭히면 반항함." }
   ];
 
-  // 3) 한 줄 과학 상식 데이터
-  const sciences = [
+  var sciences = [
     "문어는 심장이 3개예요. 2개는 아가미로, 1개는 온몸으로 피를 보내죠.",
     "바나나는 식물학적으로 나무에서 열리는 과일이 아니라 '베리류' 열매예요.",
     "달에서는 공기가 없어서 소리가 들리지 않아요. 우주인은 무전기로 대화해요.",
@@ -78,47 +156,73 @@
     "별이 반짝이는 이유는 별 자체가 깜빡이는 게 아니라 지구 대기가 흔들리기 때문이에요."
   ];
 
-  // 날짜별로 중복 없이 순서대로 뽑기 (localStorage에 마지막 본 인덱스 저장)
+  // 한국 시간 기준 YYYY-MM-DD 생성
+  function getLocalDateStr() {
+    var now = new Date();
+    var y = now.getFullYear();
+    var m = now.getMonth() + 1;
+    var d = now.getDate();
+    return y + "-" + (m < 10 ? "0" + m : m) + "-" + (d < 10 ? "0" + d : d);
+  }
+
+  // 오늘 날짜 기준 일수 계산 (localStorage 불가 환경 대비)
+  function getDaySeed() {
+    var now = new Date();
+    var start = new Date(now.getFullYear(), 0, 0);
+    var diff = now - start;
+    return Math.floor(diff / 86400000);
+  }
+
+  function safeGetItem(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+
+  function safeSetItem(key, val) {
+    try { localStorage.setItem(key, val); } catch (e) {}
+  }
+
   function getNextIndex(key, listLength) {
-    const todayStr = new Date().toISOString().slice(0, 10);
-    const savedDate = localStorage.getItem(key + "_date");
-    let idx = parseInt(localStorage.getItem(key + "_idx") || "0", 10);
+    var todayStr = getLocalDateStr();
+    var savedDate = safeGetItem(key + "_date");
+    var savedIdx = safeGetItem(key + "_idx");
+    var idx = savedIdx !== null ? parseInt(savedIdx, 10) : (getDaySeed() % listLength);
+
+    if (isNaN(idx)) {
+      idx = getDaySeed() % listLength;
+    }
 
     if (savedDate !== todayStr) {
       idx = (idx + 1) % listLength;
-      localStorage.setItem(key + "_idx", idx);
-      localStorage.setItem(key + "_date", todayStr);
+      safeSetItem(key + "_idx", String(idx));
+      safeSetItem(key + "_date", todayStr);
     }
     return idx % listLength;
   }
 
-  // 강제로 다음 항목으로 넘기기 ("다른 상식 보기" 버튼용)
-  function forceNextIndex(key, listLength) {
-    let idx = (parseInt(localStorage.getItem(key + "_idx") || "0", 10) + 1) % listLength;
-    localStorage.setItem(key + "_idx", idx);
-    return idx;
-  }
+  var currentScienceIdx = getNextIndex("science", sciences.length);
 
-  function render(forceScienceNext = false) {
-    const day = new Date().getDay(); // 0:일, 1:월, 2:화, 3:수, 4:목, 5:금, 6:토
-    const badge = document.getElementById("card-badge");
-    const title = document.getElementById("card-title");
-    const desc = document.getElementById("card-desc");
+  function renderDailyCard() {
+    var day = new Date().getDay(); // 0:일, 1:월, 2:화, 3:수, 4:목, 5:금, 6:토
+    var badge = document.getElementById("card-badge");
+    var title = document.getElementById("card-title");
+    var desc = document.getElementById("card-desc");
+
+    if (!badge || !title || !desc) return;
 
     if (day === 1 || day === 3 || day === 5) {
-      const idx = getNextIndex("idiom", idioms.length);
+      var iIdx = getNextIndex("idiom", idioms.length);
       badge.textContent = "오늘의 사자성어 (월·수·금)";
       badge.style.background = "#e3f2fd";
       badge.style.color = "#1565c0";
-      title.textContent = idioms[idx].title;
-      desc.textContent = idioms[idx].desc;
+      title.textContent = idioms[iIdx].title;
+      desc.textContent = idioms[iIdx].desc;
     } else if (day === 2 || day === 4 || day === 6) {
-      const idx = getNextIndex("proverb", proverbs.length);
+      var pIdx = getNextIndex("proverb", proverbs.length);
       badge.textContent = "오늘의 속담 (화·목·토)";
       badge.style.background = "#fff3e0";
       badge.style.color = "#ef6c00";
-      title.textContent = proverbs[idx].title;
-      desc.textContent = proverbs[idx].desc;
+      title.textContent = proverbs[pIdx].title;
+      desc.textContent = proverbs[pIdx].desc;
     } else {
       badge.textContent = "일요일 · 속담·사자성어 쉬는 날";
       badge.style.background = "#e8f5e9";
@@ -126,17 +230,25 @@
       title.textContent = "오늘은 숙제 쉬는 날! 🎉";
       desc.textContent = "일요일엔 사자성어·속담 공부 없이 가족과 재미있게 놀고 푹 쉬세요.";
     }
-
-    const sIdx = forceScienceNext
-      ? forceNextIndex("science", sciences.length)
-      : getNextIndex("science", sciences.length);
-    document.getElementById("science-text").textContent = sciences[sIdx];
   }
 
-  window.refreshCards = function() {
-    render(true);
+  function renderScienceCard() {
+    var el = document.getElementById("science-text");
+    if (el) {
+      el.textContent = sciences[currentScienceIdx % sciences.length];
+    }
+  }
+
+  window.nextScienceCard = function() {
+    currentScienceIdx = (currentScienceIdx + 1) % sciences.length;
+    safeSetItem("science_idx", String(currentScienceIdx));
+    renderScienceCard();
   };
 
-  render(false);
+  renderDailyCard();
+  renderScienceCard();
 })();
 </script>
+
+</body>
+</html>
